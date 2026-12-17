@@ -19,10 +19,17 @@ def message_to_bits(text: str) -> list[int]:
     return bits
 
 
-def random_word() -> str:
-    if random.random() < 0.5:
+WARF_CHANCE = 0.8  # "warf" 4 times in 5, "grr" otherwise
+
+
+def random_word(remaining: int) -> str:
+    """Pick the next word for `remaining` bits still to hide."""
+    if remaining >= 4 and random.random() < WARF_CHANCE:
         return "warf"
-    return "g" + "r" * random.randint(2, 10)
+    # "grr" (2-10 r's). Fewer than 4 bits left: the shortest "grr" pads the end.
+    # Otherwise keep it no longer than the bits left, so it never adds padding.
+    longest = max(3, min(11, remaining))
+    return "g" + "r" * (random.randint(3, longest) - 1)
 
 
 def bits_to_words(bits: list[int]) -> list[str]:
@@ -30,7 +37,7 @@ def bits_to_words(bits: list[int]) -> list[str]:
     words = []
     i = 0
     while i < len(bits):
-        word = random_word()
+        word = random_word(len(bits) - i)
         chunk = bits[i : i + len(word)]
         chunk += [0] * (len(word) - len(chunk))  # zero padding
         words.append("".join(c.upper() if b else c for c, b in zip(word, chunk)))

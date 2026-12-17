@@ -1,12 +1,12 @@
-# peanut-butter-code
+﻿# peanut-butter-code
 
 Hide a message in the capitalization of dog noises.
 
 ```
 > python encode.py "GIVE ME HAM"
-waRF GrRrrRRrRRr waRf GRRrRRrRRr GrrR wARF gRRrR warf grrR wARf Warf
+waRF WaRf wARf WArf gRrRRRrRRr WArF waRf WARf WArF warf warF wARf Grr
 
-> python decode.py "waRF GrRrrRRrRRr waRf GRRrRRrRRr GrrR wARF gRRrR warf grrR wARf Warf"
+> python decode.py "waRF WaRf wARf WArf gRrRRRrRRr WArF waRf WARf WArF warf warF wARf Grr"
 GIVE ME HAM
 ```
 
@@ -16,8 +16,9 @@ GIVE ME HAM
    A space is 27 = `11011`. Anything else (digits, punctuation) is dropped.
 2. The bits are written into the case of each letter of a stream of words:
    **UPPERCASE = 1, lowercase = 0**.
-3. The words are picked at random: `warf` (4 bits) or `grr` with 2-10 `r`s
-   (3-11 bits). The last word is padded with lowercase (0s).
+3. The words are picked at random: `warf` (4 bits) about 80% of the time, and
+   `grr` with 2-10 `r`s (3-11 bits) the other 20%. When fewer than 4 bits are
+   left, a `grr` finishes the run, padded with lowercase (0s).
 4. A group of `00000` is padding and means nothing, so any run of extra 0s is ignored.
 5. **Pancake exception:** the word `PANCAKE` in the message appears as a plain
    `Pancake` in the ciphertext. The bits before it are padded with 0s, and the
@@ -25,7 +26,7 @@ GIVE ME HAM
 
 ```
 > python encode.py "I like pancake"
-gRrrRRRrRRr WArf gRrrRr WaRF grRrRRRrR Grrrrrr Pancake
+gRrrRRRrRRr GRrr wArf WaRf GRrrRrRR WaRF Pancake
 ```
 
 Every run of the encoder gives a different ciphertext; they all decode to the same message.
@@ -51,7 +52,7 @@ python encode.py "GIVE ME HAM"
 Decode (put the ciphertext in quotes):
 
 ```powershell
-python decode.py "waRF GrRrrRRrRRr waRf GRRrRRrRRr GrrR wARF gRRrR warf grrR wARf Warf"
+python decode.py "waRF WaRf wARf WArf gRrRRRrRRr WArF waRf WARf WArF warf warF wARf Grr"
 ```
 
 Round trip in one go (PowerShell):
